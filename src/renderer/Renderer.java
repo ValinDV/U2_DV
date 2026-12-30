@@ -2,6 +2,7 @@ package renderer;
 
 import rasterize.LineRasterizer;
 import solid.Solid;
+import solid.Torus;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import transform.Col;
@@ -70,8 +71,8 @@ public class Renderer {
             if (Line2D.ptSegDist(a.getX(), a.getY(), b.getX(), b.getY(), x, y) <= 5) {
                 return true;
             }
-            // U konvexních těles pokryjí trojúhelníky od středu k hranám celý průmět.
-            if (center != null) {
+            // U toru vybíráme jen podle hran, aby šlo kliknout do otvoru.
+            if (!(solid instanceof Torus) && center != null) {
                 Path2D triangle = new Path2D.Double();
                 triangle.moveTo(center.getX(), center.getY());
                 triangle.lineTo(a.getX(), a.getY());

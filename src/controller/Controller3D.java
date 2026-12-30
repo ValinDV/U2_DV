@@ -19,7 +19,8 @@ public class Controller3D {
     private final Solid[] axes = {new AxisX(), new AxisY(), new AxisZ()};
     private final Solid[] objects = {
             new Tetrahedron(), new Pyramid(), new Octahedron(),
-            new Cone(), new Cylinder(), new StarPrism()
+            new Cone(), new Cylinder(), new StarPrism(),
+            new Torus(), new Sphere()
     };
 
     private final Mat4 perspective;
@@ -32,14 +33,14 @@ public class Controller3D {
         LineRasterizer lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
 
         this.camera = new Camera()
-                .withPosition(new Vec3D(3.8, -7.6, 6.2))
+                .withPosition(new Vec3D(4.3, -9.6, 8.15))
                 .withAzimuth(Math.toRadians(90))
-                .withZenith(Math.toRadians(-27))
+                .withZenith(Math.toRadians(-25))
                 .withFirstPerson(true);
 
         double ratio = panel.getRaster().getHeight() / (double) panel.getRaster().getWidth();
         perspective = new Mat4PerspRH(Math.toRadians(46), ratio, 0.1, 100);
-        orthographic = new Mat4OrthoRH(9, 9 * ratio, 0.1, 100);
+        orthographic = new Mat4OrthoRH(11, 11 * ratio, 0.1, 100);
 
         renderer = new Renderer(
                 panel.getRaster().getWidth(),
@@ -50,13 +51,16 @@ public class Controller3D {
         );
 
         // Tělesa jsou vytvořená kolem počátku a posunutá vedle sebe.
-        objects[0].setModel(new Mat4Transl(1.6, 0, 1));
-        objects[1].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(4, 0, 1)));
-        objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(6.4, 0, 1)));
+        objects[0].setModel(new Mat4Transl(2.2, 0, 1));
+        objects[1].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(4.6, 0, 1)));
+        objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(7, 0, 1)));
 
-        objects[3].setModel(new Mat4Transl(1.6, 0, 3.7));
-        objects[4].setModel(new Mat4Transl(4, 0, 3.7));
-        objects[5].setModel(new Mat4RotX(0.85).mul(new Mat4Transl(6.4, 0, 3.7)));
+        objects[3].setModel(new Mat4Transl(2.2, 0, 3.7));
+        objects[4].setModel(new Mat4Transl(4.6, 0, 3.7));
+        objects[5].setModel(new Mat4RotX(0.85).mul(new Mat4Transl(7, 0, 3.7)));
+
+        objects[6].setModel(new Mat4RotX(0.72).mul(new Mat4Transl(3.4, 0, 6.15)));
+        objects[7].setModel(new Mat4Transl(5.8, 0, 6.15));
 
         initListeners();
         drawScene();
