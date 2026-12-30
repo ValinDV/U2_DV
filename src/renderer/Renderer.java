@@ -2,6 +2,7 @@ package renderer;
 
 import rasterize.LineRasterizer;
 import solid.ConicalSpiral;
+import solid.CubicCurve;
 import solid.Solid;
 import solid.Torus;
 import java.awt.geom.Line2D;
@@ -63,7 +64,7 @@ public class Renderer {
 
     public boolean contains(Solid solid, int x, int y) {
         Vec3D[] points = vertices(solid);
-        boolean curve = solid instanceof ConicalSpiral;
+        boolean curve = solid instanceof ConicalSpiral || solid instanceof CubicCurve;
         double tolerance = curve ? 3 : 5;
         Vec3D center = project(new Point3D(0, 0, 0), solid.getModel().mul(view).mul(proj));
         var indices = solid.getIndexBuffer();
@@ -74,7 +75,7 @@ public class Renderer {
             if (Line2D.ptSegDist(a.getX(), a.getY(), b.getX(), b.getY(), x, y) <= tolerance) {
                 return true;
             }
-            // U spirály a toru testujeme jen vzdálenost od hran.
+            // U křivek a toru testujeme jen vzdálenost od hran.
             if (!curve && !(solid instanceof Torus) && center != null) {
                 Path2D triangle = new Path2D.Double();
                 triangle.moveTo(center.getX(), center.getY());

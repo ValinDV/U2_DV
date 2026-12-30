@@ -23,7 +23,7 @@ public class Controller3D {
             new Torus(), new Sphere()
     };
 
-    private final ConicalSpiral spiral = new ConicalSpiral();
+    private final Solid[] curves;
     private final Mat4 perspective;
     private final Mat4 orthographic;
     private boolean perspectiveActive = true;
@@ -57,12 +57,29 @@ public class Controller3D {
         objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(7, 0, 1)));
 
         objects[3].setModel(new Mat4Transl(2.2, 0, 3.7));
-        spiral.setModel(objects[3].getModel());
         objects[4].setModel(new Mat4Transl(4.6, 0, 3.7));
         objects[5].setModel(new Mat4RotX(0.85).mul(new Mat4Transl(7, 0, 3.7)));
 
         objects[6].setModel(new Mat4RotX(0.72).mul(new Mat4Transl(3.4, 0, 6.15)));
         objects[7].setModel(new Mat4Transl(5.8, 0, 6.15));
+
+        var tetrahedron = objects[0].getVertexBuffer();
+        var pyramid = objects[1].getVertexBuffer();
+        var octahedron = objects[2].getVertexBuffer();
+
+        curves = new Solid[] {
+            CubicCurve.bezier(tetrahedron.get(0), new Point3D(-1.5, -0.5, 1.05),
+                    new Point3D(1.3, 0.6, 0.8), tetrahedron.get(1)),
+            CubicCurve.ferguson(pyramid.get(0), new Point3D(4, -2, 0.6),
+                    new Point3D(3, 1, 0.2), pyramid.get(4)),
+            CubicCurve.coons(octahedron.get(5), new Point3D(1.75, -0.5, -0.6),
+                    new Point3D(1.75, 0.5, 0.6), octahedron.get(4)),
+            new ConicalSpiral()
+        };
+        // Každá křivka začíná ve stejném souřadnicovém systému jako její těleso.
+        for (int i = 0; i < curves.length; i++) {
+            curves[i].setModel(objects[i].getModel());
+        }
 
         initListeners();
         drawScene();
@@ -126,8 +143,10 @@ public class Controller3D {
     }
 
     private Solid pickObject(int x, int y) {
-        // Spirála leží na kuželu, proto nejdřív zkoušíme zásah její čáry.
-        if (renderer.contains(spiral, x, y)) return spiral;
+        // Na křivky lze kliknout i uvnitř průmětu tělesa.
+        for (Solid curve : curves) {
+            if (renderer.contains(curve, x, y)) return curve;
+        }
         for (Solid object : objects) {
             if (renderer.contains(object, x, y)) return object;
         }
@@ -143,7 +162,9 @@ public class Controller3D {
         for (Solid object : objects) {
             renderer.render(object, object == selected);
         }
-        renderer.render(spiral, spiral == selected);
+        for (Solid curve : curves) {
+            renderer.render(curve, curve == selected);
+        }
         panel.repaint();
     }
 }
