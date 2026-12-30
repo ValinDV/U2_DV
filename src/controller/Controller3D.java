@@ -23,6 +23,7 @@ public class Controller3D {
             new Torus(), new Sphere()
     };
 
+    private final ConicalSpiral spiral = new ConicalSpiral();
     private final Mat4 perspective;
     private final Mat4 orthographic;
     private boolean perspectiveActive = true;
@@ -56,6 +57,7 @@ public class Controller3D {
         objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(7, 0, 1)));
 
         objects[3].setModel(new Mat4Transl(2.2, 0, 3.7));
+        spiral.setModel(objects[3].getModel());
         objects[4].setModel(new Mat4Transl(4.6, 0, 3.7));
         objects[5].setModel(new Mat4RotX(0.85).mul(new Mat4Transl(7, 0, 3.7)));
 
@@ -76,13 +78,7 @@ public class Controller3D {
                 lastX = e.getX();
                 lastY = e.getY();
                 if (e.getButton() != MouseEvent.BUTTON1) return;
-                selected = null;
-                for (Solid object : objects) {
-                    if (renderer.contains(object, e.getX(), e.getY())) {
-                        selected = object;
-                        break;
-                    }
-                }
+                selected = pickObject(e.getX(), e.getY());
                 drawScene();
             }
 
@@ -129,6 +125,15 @@ public class Controller3D {
         });
     }
 
+    private Solid pickObject(int x, int y) {
+        // Spirála leží na kuželu, proto nejdřív zkoušíme zásah její čáry.
+        if (renderer.contains(spiral, x, y)) return spiral;
+        for (Solid object : objects) {
+            if (renderer.contains(object, x, y)) return object;
+        }
+        return null;
+    }
+
     private void drawScene() {
         renderer.setView(camera.getViewMatrix());
         panel.getRaster().clear();
@@ -138,6 +143,7 @@ public class Controller3D {
         for (Solid object : objects) {
             renderer.render(object, object == selected);
         }
+        renderer.render(spiral, spiral == selected);
         panel.repaint();
     }
 }
