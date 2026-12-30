@@ -1,0 +1,10 @@
+out/
+bin/
+target/
+build/
+*.class
+.idea/*
+!.idea/modules.xml
+*.iws
+Thumbs.db
+.DS_Store
