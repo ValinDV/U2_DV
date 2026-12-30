@@ -5,17 +5,18 @@ import solid.ConicalSpiral;
 import solid.CubicCurve;
 import solid.Solid;
 import solid.Torus;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
 import transform.Col;
 import transform.Mat4;
 import transform.Point3D;
 import transform.Vec3D;
 
+import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+
 public class Renderer {
-    private int width;
-    private int height;
-    private LineRasterizer lineRasterizer;
+    private final int width;
+    private final int height;
+    private final LineRasterizer lineRasterizer;
 
     private Mat4 view;
     private Mat4 proj;
@@ -88,14 +89,10 @@ public class Renderer {
         return false;
     }
 
-    public Vec3D transformToWindow(Vec3D vec) {
+    private Vec3D transformToWindow(Vec3D vec) {
         return vec.mul(new Vec3D(1, -1, 1))
                 .add(new Vec3D(1, 1, 0))
                 .mul(new Vec3D((width - 1) / 2.d, (height - 1) / 2.d, 1));
-    }
-
-    public void setLineRasterizer(LineRasterizer lineRasterizer) {
-        this.lineRasterizer = lineRasterizer;
     }
 
     public void setView(Mat4 view) {

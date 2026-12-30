@@ -2,7 +2,7 @@ package solid;
 
 import transform.Point3D;
 
-public class Cylinder extends Solid {
+public final class Cylinder extends Solid {
     public Cylinder() {
         int n = 16;
         for (int i = 0; i < n; i++) {

@@ -6,9 +6,9 @@ import raster.RasterBufferedImage;
 import javax.swing.*;
 import java.awt.*;
 
-public class Panel extends JPanel {
+public final class Panel extends JPanel {
 
-    private Raster raster;
+    private final Raster raster;
 
     public Panel(int width, int height) {
         setPreferredSize(new Dimension(width, height));
@@ -19,7 +19,7 @@ public class Panel extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        g.drawImage(((RasterBufferedImage)raster).getImage(), 0, 0, null);
+        g.drawImage(raster.getImage(), 0, 0, null);
     }
 
     public Raster getRaster() {

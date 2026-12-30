@@ -29,8 +29,6 @@ public class CubicCurve extends Solid {
     }
 
     public static CubicCurve coons(Point3D start, Point3D a, Point3D b, Point3D end) {
-        // Z rovnic 6*start = p0 + 4*a + b a 6*end = a + 4*b + p3
-        // dopočítáme krajní řídicí body, aby křivka začala a skončila ve vrcholech.
         Point3D p0 = start.mul(6).add(a.mul(-4)).add(b.mul(-1));
         Point3D p3 = end.mul(6).add(a.mul(-1)).add(b.mul(-4));
         return new CubicCurve(new Cubic(Cubic.COONS, p0, a, b, p3), 0xf58aff);

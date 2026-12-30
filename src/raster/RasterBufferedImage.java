@@ -6,14 +6,8 @@ import java.awt.image.BufferedImage;
 public class RasterBufferedImage implements Raster {
     private final BufferedImage image;
 
-    public RasterBufferedImage(int width,  int height) {
+    public RasterBufferedImage(int width, int height) {
         image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-    }
-
-    @Override
-    public void setPixel(int x, int y, int color) {
-        // TODO: ošetření vykreslení mimo obrazovku
-        image.setRGB(x, y, color);
     }
 
     @Override
@@ -29,9 +23,14 @@ public class RasterBufferedImage implements Raster {
     @Override
     public void clear() {
         Graphics g = image.getGraphics();
-        g.clearRect(0, 0, image.getWidth(), image.getHeight());
+        try {
+            g.clearRect(0, 0, image.getWidth(), image.getHeight());
+        } finally {
+            g.dispose();
+        }
     }
 
+    @Override
     public BufferedImage getImage() {
         return image;
     }

@@ -2,7 +2,7 @@ package solid;
 
 import transform.Point3D;
 
-public class StarPrism extends Solid {
+public final class StarPrism extends Solid {
     public StarPrism() {
         int n = 10;
         for (int i = 0; i < n; i++) {

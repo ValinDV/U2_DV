@@ -27,6 +27,7 @@ public class Controller3D {
     private final Mat4 perspective;
     private final Mat4 orthographic;
     private boolean perspectiveActive = true;
+    private int selectedAxis = KeyEvent.VK_X;
     private Solid selected = objects[0];
 
     public Controller3D(Panel panel) {
@@ -51,7 +52,6 @@ public class Controller3D {
                 perspective
         );
 
-        // Tělesa jsou vytvořená kolem počátku a posunutá vedle sebe.
         objects[0].setModel(new Mat4Transl(2.2, 0, 1));
         objects[1].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(4.6, 0, 1)));
         objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(7, 0, 1)));
@@ -102,7 +102,6 @@ public class Controller3D {
             @Override
             public void mouseDragged(MouseEvent e) {
                 if ((e.getModifiersEx() & MouseEvent.BUTTON3_DOWN_MASK) == 0) return;
-                // Posun myši doprava snižuje azimut, pohyb nahoru zvyšuje zenit.
                 camera = camera.addAzimuth((lastX - e.getX()) * 0.005)
                         .addZenith((lastY - e.getY()) * 0.005);
                 lastX = e.getX();
@@ -129,10 +128,15 @@ public class Controller3D {
                         perspectiveActive = !perspectiveActive;
                         renderer.setProj(perspectiveActive ? perspective : orthographic);
                     }
+                    case KeyEvent.VK_X, KeyEvent.VK_Y, KeyEvent.VK_Z -> selectedAxis = e.getKeyCode();
+                    case KeyEvent.VK_LEFT -> moveSelected(-0.1);
+                    case KeyEvent.VK_RIGHT -> moveSelected(0.1);
+                    case KeyEvent.VK_UP -> rotateSelected(Math.toRadians(5));
+                    case KeyEvent.VK_DOWN -> rotateSelected(Math.toRadians(-5));
                     case KeyEvent.VK_R, KeyEvent.VK_F -> {
                         if (selected == null) return;
                         double factor = e.getKeyCode() == KeyEvent.VK_R ? 1.1 : 1 / 1.1;
-                        // Měřítko aplikujeme před posunutím, aby těleso zůstalo na místě.
+                        // Měřítko aplikujeme před posunutím, aby objekt zůstal na místě.
                         selected.setModel(new Mat4Scale(factor).mul(selected.getModel()));
                     }
                     default -> { return; }
@@ -151,6 +155,34 @@ public class Controller3D {
             if (renderer.contains(object, x, y)) return object;
         }
         return null;
+    }
+
+    private void moveSelected(double distance) {
+        if (selected == null) return;
+
+        Mat4 shift = switch (selectedAxis) {
+            case KeyEvent.VK_X -> new Mat4Transl(distance, 0, 0);
+            case KeyEvent.VK_Y -> new Mat4Transl(0, distance, 0);
+            default -> new Mat4Transl(0, 0, distance);
+        };
+        selected.setModel(selected.getModel().mul(shift));
+    }
+
+    private void rotateSelected(double angle) {
+        if (selected == null) return;
+
+        Mat4 rotation = switch (selectedAxis) {
+            case KeyEvent.VK_X -> new Mat4RotX(angle);
+            case KeyEvent.VK_Y -> new Mat4RotY(angle);
+            default -> new Mat4RotZ(angle);
+        };
+
+        // Osa rotace prochází počátkem vybraného objektu a je rovnoběžná s vybranou osou scény.
+        Mat4 model = selected.getModel();
+        Point3D center = new Point3D(0, 0, 0).mul(model);
+        Mat4 toOrigin = new Mat4Transl(-center.getX(), -center.getY(), -center.getZ());
+        Mat4 back = new Mat4Transl(center.getX(), center.getY(), center.getZ());
+        selected.setModel(model.mul(toOrigin).mul(rotation).mul(back));
     }
 
     private void drawScene() {

@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Solid {
-    protected List<Point3D> vertexBuffer = new ArrayList<>();
-    protected List<Integer> indexBuffer = new ArrayList<>();
+    protected final List<Point3D> vertexBuffer = new ArrayList<>();
+    protected final List<Integer> indexBuffer = new ArrayList<>();
 
-    protected Mat4 model = new Mat4Identity();
+    private Mat4 model = new Mat4Identity();
     protected Col color = new Col(0xffffff);
 
     public List<Point3D> getVertexBuffer() {
@@ -35,8 +35,7 @@ public abstract class Solid {
         return color;
     }
 
-    // Sudé indexy patří dolní podstavě, liché horní.
-    protected void connectBases(int n) {
+    protected final void connectBases(int n) {
         for (int i = 0; i < n; i++) {
             int current = 2 * i;
             int next = 2 * ((i + 1) % n);
