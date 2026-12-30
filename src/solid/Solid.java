@@ -34,4 +34,18 @@ public abstract class Solid {
     public Col getColor() {
         return color;
     }
+
+    // Sudé indexy patří dolní podstavě, liché horní.
+    protected void connectBases(int n) {
+        for (int i = 0; i < n; i++) {
+            int current = 2 * i;
+            int next = 2 * ((i + 1) % n);
+            indexBuffer.add(current);
+            indexBuffer.add(next);
+            indexBuffer.add(current + 1);
+            indexBuffer.add(next + 1);
+            indexBuffer.add(current);
+            indexBuffer.add(current + 1);
+        }
+    }
 }

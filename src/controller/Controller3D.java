@@ -17,7 +17,10 @@ public class Controller3D {
     private Camera camera;
     private final Renderer renderer;
     private final Solid[] axes = {new AxisX(), new AxisY(), new AxisZ()};
-    private final Solid[] objects = {new Tetrahedron(), new Pyramid(), new Octahedron()};
+    private final Solid[] objects = {
+            new Tetrahedron(), new Pyramid(), new Octahedron(),
+            new Cone(), new Cylinder(), new StarPrism()
+    };
 
     private final Mat4 perspective;
     private final Mat4 orthographic;
@@ -29,7 +32,7 @@ public class Controller3D {
         LineRasterizer lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
 
         this.camera = new Camera()
-                .withPosition(new Vec3D(3.8, -7, 4.5))
+                .withPosition(new Vec3D(3.8, -7.6, 6.2))
                 .withAzimuth(Math.toRadians(90))
                 .withZenith(Math.toRadians(-27))
                 .withFirstPerson(true);
@@ -50,6 +53,10 @@ public class Controller3D {
         objects[0].setModel(new Mat4Transl(1.6, 0, 1));
         objects[1].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(4, 0, 1)));
         objects[2].setModel(new Mat4RotZ(0.35).mul(new Mat4Transl(6.4, 0, 1)));
+
+        objects[3].setModel(new Mat4Transl(1.6, 0, 3.7));
+        objects[4].setModel(new Mat4Transl(4, 0, 3.7));
+        objects[5].setModel(new Mat4RotX(0.85).mul(new Mat4Transl(6.4, 0, 3.7)));
 
         initListeners();
         drawScene();
